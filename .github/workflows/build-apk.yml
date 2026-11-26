@@ -22,15 +22,10 @@ jobs:
 
     - name: Setup Android SDK
       run: |
-        mkdir -p "${HOME}/.android"
-        yes | $ANDROID_HOME/tools/bin/sdkmanager --licenses
-        $ANDROID_HOME/tools/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+        cd "$ANDROID_SDK_ROOT"
+        yes | ./cmdline-tools/latest/bin/sdkmanager --licenses
+        ./cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
       shell: bash
-      env:
-        ANDROID_HOME: /usr/local/lib/android/sdk
-
-    - name: Grant execute permission for gradlew
-      run: chmod +x gradlew
 
     - name: Build APK
       run: ./gradlew assembleDebug
