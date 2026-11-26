@@ -22,10 +22,11 @@ jobs:
 
     - name: Setup Android SDK
       run: |
-        cd "$ANDROID_SDK_ROOT"
-        yes | ./cmdline-tools/latest/bin/sdkmanager --licenses
-        ./cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+        cd "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin"
+        ./sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
       shell: bash
+      env:
+        ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     - name: Build APK
       run: ./gradlew assembleDebug
