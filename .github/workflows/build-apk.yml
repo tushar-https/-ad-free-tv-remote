@@ -14,7 +14,7 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
 
-    - name: Set up JDK 17
+    - name: Setup Java
       uses: actions/setup-java@v4
       with:
         distribution: 'temurin'
@@ -26,8 +26,8 @@ jobs:
         api-level: 34
         build-tools: 34.0.0
 
-    - name: Setup Gradle
-      uses: gradle/gradle-build-action@v3
+    - name: Accept licenses
+      run: yes | $ANDROID_HOME/tools/bin/sdkmanager --licenses
 
     - name: Build APK
       run: ./gradlew assembleDebug
