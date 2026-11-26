@@ -1,40 +1,53 @@
-name: Build APK
+
+name: Build Android APK
 
 on:
   push:
-    branches: [ main, master, develop ]
+    branches: [main, master, develop]
   pull_request:
-    branches: [ main, master ]
+    branches: [main, master]
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Setup Java
-      uses: actions/setup-java@v4
-      with:
-        distribution: 'temurin'
-        java-version: '17'
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-    - name: Setup Android SDK
-      run: |
-        cd "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin"
-        yes | ./sdkmanager --licenses
-        ./sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-      shell: bash
-      env:
-        ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      - name: Setup Android SDK
+        shell: bash
+        env:
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+        run: |
+          SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
 
-    - name: Build APK
-      run: ./gradlew assembleDebug
+          # Avoid false failure from yes receiving SIGPIPE
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
 
-    - name: Upload APK artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: ad-free-tv-remote-debug-apk
-        path: app/build/outputs/apk/debug/app-debug.apk
-        retention-days: 30
+          # Install required Android SDK components
+          "$SDKMANAGER" \
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0"
+
+      - name: Grant Gradle permission
+        run: chmod +x gradlew
+
+      - name: Build Release APK
+        run: ./gradlew assembleRelease
+
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ad-free-tv-remote-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 30
